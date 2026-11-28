@@ -4,9 +4,9 @@
 window.LM_CONFIG = {
   /* ---- Facebook Pixel ----
    * 填上 Pixel ID 才会注入 fbq；留空 = 完全不打点（页面行为不受影响）
-   * 当前：2152320565675108（pixel.js 里也留了同一个值做兜底）
+   * 当前：4595041664071235（pixel.js 里也留了同一个值做兜底）
    */
-  fbPixelId: '2152320565675108',
+  fbPixelId: '4595041664071235',
 
   /* 逐项开关（true/省略 = 开） */
   pixelEvents: {

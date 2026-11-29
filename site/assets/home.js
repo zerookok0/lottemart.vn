@@ -47,11 +47,13 @@
   };
 
   /* ---------------- 3折专区（人工精选，data/deals.json） ---------------- */
-  const dealsHtml = (deals) => {
+  const dealsHtml = (deals, variant) => {
     if (!deals || !(deals.items || []).length) return '';
+    const vid = variant ? `deals-${variant}` : 'deals';
+    const vcls = variant ? ` lm-deals--${variant}` : '';
     const title = deals.title || 'Săn Deal 3 Chấm — Giảm Đến 70%';
     const sub = deals.subtitle || '';
-    return `<section class="lm-sec lm-deals" id="deals" data-sec="deals">
+    return `<section class="lm-sec lm-deals${vcls}" id="${vid}" data-sec="${vid}">
   <div class="lm-deals-head">
     <div>
       <h2 class="lm-sec-title">${esc(title)}</h2>
@@ -67,7 +69,7 @@
 </section>`;
   };
 
-  const render = (home, deals) => {
+  const render = (home, deals, deals50) => {
     const main = $('.lm-main');
     if (!main) return;
 
@@ -127,6 +129,8 @@
     // 商品区块（3折专区排最前）
     const dealsBlock = dealsHtml(deals);
     if (dealsBlock) html.push(`<div class="container">${dealsBlock}</div>`);
+    const deals50Block = dealsHtml(deals50, '50');
+    if (deals50Block) html.push(`<div class="container">${deals50Block}</div>`);
 
     for (const sec of home.sections || []) {
       html.push(`<div class="container">${sectionHtml(sec)}</div>`);
@@ -225,9 +229,9 @@
     window.__homeState = 'boot';
     if (main) main.innerHTML = `<div class="container" style="padding-top:16px"><div class="lm-skel" style="height:320px;border-radius:12px"></div></div>`;
     try {
-      const [home, deals] = await Promise.all([LM.data.home(), LM.data.deals()]);
+      const [home, deals, deals50] = await Promise.all([LM.data.home(), LM.data.deals(), LM.data.deals50()]);
       window.__homeState = 'data:' + (home.sections || []).length;
-      render(home, deals);
+      render(home, deals, deals50);
       window.__homeState = 'rendered';
     } catch (e) {
       window.__homeState = 'error:' + (e && e.message);

@@ -16,10 +16,14 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA = path.join(ROOT, 'data');
-const LIST = path.join(ROOT, 'deals.txt');
+const arg = (name, def) => {
+  const hit = process.argv.find((a) => a.startsWith('--' + name + '='));
+  return hit ? hit.slice(name.length + 3) : def;
+};
+const LIST = path.join(ROOT, arg('list', 'deals.txt'));
 
 const argRate = process.argv.find((a) => a.startsWith('--rate='));
-const RATE = Number(argRate ? argRate.split('=')[1] : 0.3);
+const RATE = Number(argRate ? argRate.split('=')[1] : arg('rate', '0.3'));
 const dry = process.argv.includes('--dry');
 
 if (!(RATE > 0 && RATE < 1)) {

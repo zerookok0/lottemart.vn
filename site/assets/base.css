@@ -679,6 +679,11 @@ p:last-child { margin-bottom: 0; }
   border-radius: 14px;
   background: linear-gradient(180deg, #fff6f1 0%, #ffffff 62%);
 }
+.lm-deals--50 { border-color: #cfe3ff; background: linear-gradient(180deg, #f2f8ff 0%, #ffffff 62%); }
+.lm-deals--50 .lm-deals-head .lm-sec-title::before { background: #2563eb; }
+.lm-deals--50 .lm-deals-sub { color: #3b5c8a; }
+.lm-deals--50 .lm-deals-badge { border-color: #cfe0ff; color: #2563eb; }
+
 .lm-deals-head {
   display: flex;
   align-items: center;

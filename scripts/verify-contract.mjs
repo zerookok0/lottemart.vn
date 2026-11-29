@@ -243,7 +243,17 @@ const main = async () => {
       .join(', ') || 'ok'
   );
   const dealDetail = dealShard[String(deals.items?.[0]?.i)] || {};
-  ok('专区商品详情页也是 3 折', dealDetail.price === deals.items?.[0]?.p, `${dealDetail.price}/${deals.items?.[0]?.p}`);
+  ok('专区商品详情页也是 3 折', (dealShard[String(deals.items?.[0]?.i)] || {}).price === deals.items?.[0]?.p, `${(dealShard[String(deals.items?.[0]?.i)] || {}).price}/${deals.items?.[0]?.p}`);
+
+  /* ---------------- 5折专区（首页第二推广轨道） ---------------- */
+  const d50 = JSON.parse((await head('/data/deals50.json')).text);
+  ok('5折专区数据可取', Array.isArray(d50.items) && d50.items.length > 0, `items=${(d50.items || []).length}`);
+  ok('5折专区标题/副标题存在', Boolean(d50.title) && Boolean(d50.subtitle), d50.title);
+  ok(
+    '5折专区商品价格 = 标价 50%',
+    (d50.items || []).every((x) => Math.abs(x.p / x.l - 0.5) < 0.03),
+    (d50.items || []).map((x) => `${x.i}:${x.p}/${x.l}`).join(', ')
+  );
 
   const prodShard = JSON.parse((await head(`/data/p/${Number(cat.items[0].id) % 100}.json`)).text);
   const prod = prodShard[String(cat.items[0].id)];

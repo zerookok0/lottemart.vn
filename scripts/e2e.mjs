@@ -164,6 +164,13 @@ const main = async () => {
   ok('3折专区有副标题与商品数角标', deals.sub.length > 0 && /sản phẩm/.test(deals.badge), `${deals.badge} / ${deals.sub.slice(0, 24)}`);
   ok('3折专区商品可点进详情页', /^\/vi-nsg\/product\//.test(deals.firstHref), deals.firstHref);
   ok('专区卡片 = 3 折价 + 划线原价 + -70%', Boolean(deals.firstOld) && /70%/.test(deals.firstOff), `${deals.firstPrice} / ${deals.firstOld} / ${deals.firstOff}`);
+  const deals50 = await ev(`
+    const sec = document.querySelector('.lm-deals--50');
+    return { exists: !!sec, cards: sec ? sec.querySelectorAll('.lm-card').length : 0,
+      title: sec?.querySelector('.lm-sec-title')?.textContent.trim() || '',
+      off: sec?.querySelector('.lm-card-price .off')?.textContent.trim() || '' };
+  `);
+  ok('5折专区渲染（3 款、-50%）', deals50.exists && deals50.cards >= 1 && /50%/.test(deals50.off), JSON.stringify(deals50));
   ok('其它轨道商品不打折（无 -70% 角标）', deals.normalPrice.off === false, JSON.stringify(deals.normalPrice));
 
   /* ---------------- AppLovin 像素（有 Key 就加载；没 Key 必须零影响） ---------------- */

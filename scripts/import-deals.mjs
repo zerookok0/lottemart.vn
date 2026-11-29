@@ -21,14 +21,19 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA = path.join(ROOT, 'data');
 const RAW = path.join(ROOT, 'raw', 'deals');
-const LIST = path.join(ROOT, 'deals.txt');
+const arg = (name, def) => {
+  const hit = process.argv.find((a) => a.startsWith('--' + name + '='));
+  return hit ? hit.slice(name.length + 3) : def;
+};
+const LIST = path.join(ROOT, arg('list', 'deals.txt'));
+const OUT_FILE = arg('out', 'deals.json');
 const SHARDS = 100;
 
-const DEALS_TITLE = 'Deal 3 Chấm — Giảm Đến 70%';
-const DEALS_SUBTITLE = 'Chỉ còn 30% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ';
+const DEALS_TITLE = arg('title', 'Deal 3 Chấm — Giảm Đến 70%');
+const DEALS_SUBTITLE = arg('subtitle', 'Chỉ còn 30% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ');
 
 /* 售价口径：与全站一致 = 标价 × RATE（取整到 100₫）。改 rate 请同步 config.js 的 discountRate */
-const RATE = 0.3;
+const RATE = Number(arg('rate', '0.3'));
 
 /* 少数商品若只有英文店铺（en_bdh）数据，名字按越南站习惯改一下（vi_bdh 能给越南语名时无需覆盖） */
 const NAME_OVERRIDE = {};
@@ -246,10 +251,10 @@ for (const [k, obj] of shards) writeJson(path.join(DATA, 'p', `${k}.json`), obj)
 
 /* 只有真的新增/更新了商品才重写索引，避免无意义的大文件 diff */
 if (added || updated) writeJson(path.join(DATA, 'search.json'), [...byId.values()].sort((a, b) => (b.rv || 0) - (a.rv || 0)));
-writeJson(path.join(DATA, 'deals.json'), { title: DEALS_TITLE, subtitle: DEALS_SUBTITLE, ids, items });
+writeJson(path.join(DATA, OUT_FILE), { title: DEALS_TITLE, subtitle: DEALS_SUBTITLE, ids, items });
 
 console.log(
-  `[deals] data/deals.json 写入 ${items.length} 个商品（新增 ${added} / 更新 ${updated}），` +
+  `[deals] data/${OUT_FILE} 写入 ${items.length} 个商品（新增 ${added} / 更新 ${updated}），rate=${RATE} ` +
     `search.json 现有 ${byId.size} 条`
 );
-if (!ids.length) console.log('[deals] 提示：deals.txt 还是空的，首页专区不会显示；把源站链接贴进去再跑一遍即可。');
+if (!ids.length) console.log('[deals] 提示：' + path.basename(LIST) + ' 还是空的，首页专区不会显示。');

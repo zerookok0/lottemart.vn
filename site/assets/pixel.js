@@ -15,7 +15,7 @@
  * ========================================================================== */
 (function () {
   const CFG = window.LM_CONFIG || {};
-  const PIXEL_ID = String(CFG.fbPixelId || '2229471938445253').trim();
+  const PIXEL_ID = String(CFG.fbPixelId || '1480491870944996').trim();
   const EVENTS = CFG.pixelEvents || {};
   const CURRENCY = CFG.currency || 'VND';
   const DEDUPE_HOURS = Number(CFG.purchaseDedupeHours || 24);

@@ -66,23 +66,8 @@
   px.track = (name, params, options) => {
     const payload = Object.assign({}, params || {});
     px.log.push({ name, params: payload, at: Date.now() });
-    /* 站内广播 + 保留一份桥接缓冲：
-     * 其它像素（AppLovin）可能比本站晚加载，加载完可以回放这里错过的早期事件（如 InitiateCheckout / ViewContent） */
-    try {
-      px.bridge = px.bridge || [];
-      px.bridge.push({ name, params: payload, at: Date.now() });
-      if (px.bridge.length > 60) px.bridge.shift();
-      window.dispatchEvent(new CustomEvent('lm:px', { detail: { name, params: payload } }));
-    } catch (e) {}
     if (!PIXEL_ID) return payload;
     if (EVENTS[evKey(name)] === false) return payload;
-    /* 渠道闸门：默认不拦 Facebook（主力渠道）。
-     * 只有 config.attribution.blockFb = true 时才按来源拦截，避免误伤 Meta 转化。 */
-    const ATTR = CFG.attribution || {};
-    if (ATTR.blockFb && CONV_EVENTS[name] && window.LM && LM.src && !LM.src.gate('fb')) {
-      px.log.push({ name, params: payload, at: Date.now(), gated: 'not-fb-source' });
-      return payload;
-    }
     try {
       if (options) window.fbq('track', name, payload, options);
       else window.fbq('track', name, payload);
@@ -283,13 +268,6 @@
     if (STATE.fired) {
       const res = { ok: false, why: 'already-fired-this-page', eventId: STATE.eventId };
       STATE.last = res;
-      return res;
-    }
-
-    if ((CFG.attribution || {}).blockFb && window.LM && LM.src && !LM.src.gate('fb')) {
-      const res = { ok: false, why: 'gated-not-fb-source' };
-      STATE.last = res;
-      px.log.push({ name: 'Purchase', params: { skipped: res.why }, at: Date.now() });
       return res;
     }
 

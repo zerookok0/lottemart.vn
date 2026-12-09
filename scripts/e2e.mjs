@@ -173,81 +173,6 @@ const main = async () => {
   ok('5折专区渲染（3 款、-50%）', deals50.exists && deals50.cards >= 1 && /50%/.test(deals50.off), JSON.stringify(deals50));
   ok('其它轨道商品不打折（无 -70% 角标）', deals.normalPrice.off === false, JSON.stringify(deals.normalPrice));
 
-  /* ---------------- AppLovin 像素（有 Key 就加载；没 Key 必须零影响） ---------------- */
-  const axKey = await ev(`return String((window.LM_CONFIG && LM_CONFIG.applovin && LM_CONFIG.applovin.eventKey) || '').trim();`);
-  if (!axKey) {
-    const axOff = await ev(`
-      const reqs = (performance.getEntriesByType('resource') || []).map((x) => x.name).filter((u) => /axon\\.ai/i.test(u));
-      return {
-        tag: document.querySelectorAll('script[data-axpixel]').length,
-        global: typeof window.axon,
-        mod: typeof (window.LM && window.LM.ax),
-        reqs,
-      };
-    `);
-    ok('未配 Event Key：不加载脚本 / 不引入全局', axOff.tag === 0 && axOff.global === 'undefined' && axOff.mod === 'undefined', JSON.stringify(axOff));
-    ok('未配 Event Key：没有任何 axon.ai 请求', axOff.reqs.length === 0, axOff.reqs.join(','));
-  } else {
-    await waitFor(`typeof window.axon === 'function'`, 8000);
-    const axOn = await ev(`
-      return {
-        tag: document.querySelectorAll('script[data-axpixel]').length,
-        global: typeof window.axon,
-        enabled: Boolean(window.LM && window.LM.ax && window.LM.ax.enabled),
-        log: ((window.LM && window.LM.ax && window.LM.ax.log) || []).map((x) => ({ n: x.name, ok: x.ok })),
-      };
-    `);
-    ok('配了 Event Key：按需加载 axpixel 并初始化 axon', axOn.tag === 1 && axOn.global === 'function' && axOn.enabled, JSON.stringify({ tag: axOn.tag, g: axOn.global, on: axOn.enabled }));
-    ok('配了 Event Key：page_view 已发', axOn.log.some((x) => x.n === 'page_view' && x.ok !== false), JSON.stringify(axOn.log.slice(0, 3)));
-  }
-
-  // 模块结构（手动引入一次，不依赖是否配 Key）
-  const axManual = await ev(`
-    if (!(window.LM && window.LM.ax)) {
-      await new Promise((res) => {
-        const s = document.createElement('script');
-        s.src = '/assets/axpixel.js?e2e=1';
-        s.onload = res;
-        s.onerror = res;
-        document.head.appendChild(s);
-      });
-    }
-    const ax = window.LM && window.LM.ax;
-    return {
-      exists: Boolean(ax),
-      enabled: Boolean(ax && ax.enabled),
-      item: ax && ax.item ? ax.item({ id: '9', name: 'Test', price: 30000, list: 100000, qty: 2, brand: 'X' }) : null,
-    };
-  `);
-  ok('AppLovin 模块结构正确（LM.ax.item 可用）', axManual.exists && Boolean(axManual.item), JSON.stringify(axManual.item));
-  ok(
-    'Axon item 结构正确（item_id/price/quantity/discount）',
-    Boolean(axManual.item) && axManual.item.item_id === '9' && axManual.item.price === 30000 && axManual.item.quantity === 2 && axManual.item.discount === 70000,
-    JSON.stringify(axManual.item)
-  );
-  const pxBridge = await ev(`
-    return new Promise((res) => {
-      const seen = [];
-      const on = (e) => { seen.push(e.detail && e.detail.name); };
-      window.addEventListener('lm:px', on);
-      document.querySelector('.lm-sec:not(.lm-deals) .lm-card [data-add]')?.click();
-      setTimeout(() => { window.removeEventListener('lm:px', on); res(seen); }, 600);
-    });
-  `);
-  ok('站内像素事件已广播（lm:px，供 AppLovin 镜像）', Array.isArray(pxBridge) && pxBridge.includes('AddToCart'), JSON.stringify(pxBridge));
-  // 上面为了验证广播真的点了一次加购：清掉购物车，并把这次的多余记录从像素缓冲里剔掉（保留 PageView 等）
-  await ev(`
-    try { window.LM.cart.clear(); } catch (e) {}
-    try { if (Array.isArray(window.__fbqCalls)) window.__fbqCalls.length = 0; } catch (e) {}
-    try {
-      if (window.LM.pixel && Array.isArray(window.LM.pixel.log)) {
-        window.LM.pixel.log = window.LM.pixel.log.filter((x) => x.name !== 'AddToCart');
-      }
-    } catch (e) {}
-    try { if (window.LM.ax && Array.isArray(window.LM.ax.log)) window.LM.ax.log.length = 0; } catch (e) {}
-    return 1;
-  `);
-  await sleep(300);
   const pv = await ev(`return (window.LM.pixel.log||[]).filter(x=>x.name==='PageView').length;`);
   ok('PageView 打了', pv >= 1, String(pv));
   await waitFor(`!!document.querySelector('[data-promo-modal].open')`, 20000);
@@ -460,21 +385,6 @@ const main = async () => {
     set('t-addr','469 Nguyễn Hữu Thọ');
     return 1;
   `);
-  const axUd = await ev(`return (window.LM && window.LM.ax && window.LM.ax._userData) ? window.LM.ax._userData() : null;`);
-  ok('AppLovin user_data 能读到结账页邮箱（purchase 必填）', Boolean(axUd && axUd.email === 'a@example.com'), JSON.stringify(axUd));
-  ok('AppLovin user_data 带 user_id 兜底（匿名或会员 id）', Boolean(axUd && axUd.user_id && String(axUd.user_id).length >= 6), JSON.stringify(axUd));
-
-  /* 输入快照：把输入框清空后，user_data 仍应记得刚才填的邮箱 */
-  const axUdSnap = await ev(`
-    const el = document.getElementById('t-email');
-    el.value = 'snap@example.com';
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.value = '';
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    return window.LM.ax._userData();
-  `);
-  ok('AppLovin 输入快照生效（清空输入框后仍记得邮箱）', Boolean(axUdSnap && axUdSnap.email === 'snap@example.com'), JSON.stringify(axUdSnap));
-
   /* 去重键 = 用户维度：换订单号不影响 key */
   const keyCheck = await ev(`
     const before = document.cookie;
@@ -523,34 +433,6 @@ const main = async () => {
   ok('fbq 实际只发出 1 次 Purchase（一单一次）', afterModal.fbqCount === 1, String(afterModal.fbqCount));
   ok('Purchase 带 content_ids', Array.isArray(afterModal.lastParams?.content_ids) && afterModal.lastParams.content_ids.length > 0, JSON.stringify(afterModal.lastParams));
   ok('Purchase 带 eventID（可去重）', Boolean(afterModal.lastOpts?.eventID), JSON.stringify(afterModal.lastOpts));
-  const axPurchase = await ev(`
-    const ax = window.LM && window.LM.ax;
-    const recs = ((ax && ax.log) || []).filter((x) => x.name === 'purchase');
-    return {
-      enabled: Boolean(ax && ax.enabled),
-      allowed: Boolean(window.LM && window.LM.src && window.LM.src.gate('al')),
-      n: recs.length,
-      last: recs[recs.length - 1] || null,
-    };
-  `);
-  if (axPurchase.enabled && !axPurchase.allowed) {
-    // 这一单是从 ?fbclid=abc 进来的（FB 来源），AppLovin 必须被闸门拦住，不抢这笔转化
-    ok(
-      'FB 来源下单：AppLovin 被闸门拦住（不重复记转化）',
-      axPurchase.n === 1 && axPurchase.last && axPurchase.last.ok === false && axPurchase.last.why === 'gated-not-al-source',
-      JSON.stringify(axPurchase.last && { ok: axPurchase.last.ok, why: axPurchase.last.why })
-    );
-  } else if (axPurchase.enabled) {
-    ok('AppLovin purchase 同步打 1 次', axPurchase.n === 1 && axPurchase.last && axPurchase.last.ok === true, JSON.stringify(axPurchase.last && { ok: axPurchase.last.ok, why: axPurchase.last.why }));
-    const axData = await ev(`
-      const ax = window.LM && window.LM.ax;
-      const rec = ((ax && ax.log) || []).filter((x) => x.name === 'purchase').pop();
-      const d = (rec && rec.data) || {};
-      return { tx: d.transaction_id || '', cur: d.currency, items: (d.items || []).length, shipping: d.shipping, tax: d.tax, value: d.value, email: d.email || '', phone: d.phone || '', userId: d.user_id || '' };
-    `);
-    ok('Axon purchase 字段齐全（transaction_id/currency/items/shipping/tax/value）', /^ORD-/.test(axData.tx) && axData.cur === 'VND' && axData.items > 0 && axData.shipping === 0 && axData.tax === 0 && axData.value > 0, JSON.stringify(axData));
-    ok('Axon purchase 带 user_data（AppLovin 必填：email/phone/user_id 至少一个）', Boolean(axData.email || axData.phone || axData.userId), `email=${axData.email} phone=${axData.phone} userId=${axData.userId}`);
-  }
   await ev(`window.BPConnector.closeModal(); return 1;`);
 
   /* -------- 面板放行 → /api/checkout → 成功页 -------- */
@@ -632,34 +514,6 @@ const main = async () => {
   ok('只有 1 种支付方式', pay.methods === 1, String(pay.methods));
   ok('无 COD 选项', pay.cod === false);
   ok('信用卡方式默认选中', pay.card === true);
-
-  /* ---------------------------------------------------------------- 渠道闸门（谁带来的流量，转化算给谁） */
-  console.log('\n14. 渠道闸门（FB / AppLovin 不互相抢单）');
-  const gateFb = await (async () => {
-    await nav(`${BASE}/?fbclid=e2e_fbtest`, 1500);
-    await waitFor(`!!(window.LM && window.LM.src)`, 8000);
-    return ev(`return { src: (window.LM && window.LM.src && window.LM.src.state) || null, fb: !!(window.LM && window.LM.src && window.LM.src.gate('fb')), al: !!(window.LM && window.LM.src && window.LM.src.gate('al')) };`);
-  })();
-  ok('带 fbclid 进来：标记为 FB 来源', gateFb.src && gateFb.src.fb === true && gateFb.src.al === false, JSON.stringify(gateFb.src));
-  ok('FB 来源：FB 放行、AppLovin 拦截（转化事件）', gateFb.fb === true && gateFb.al === false, JSON.stringify({ fb: gateFb.fb, al: gateFb.al }));
-
-  const gateAl = await (async () => {
-    await ev(`window.LM && window.LM.src && window.LM.src.reset(); return 1;`);
-    await nav(`${BASE}/?alart=e2e_al&aleid=e2e_al2`, 1500);
-    await waitFor(`!!(window.LM && window.LM.src)`, 8000);
-    return ev(`return { src: (window.LM && window.LM.src && window.LM.src.state) || null, fb: !!(window.LM && window.LM.src && window.LM.src.gate('fb')), al: !!(window.LM && window.LM.src && window.LM.src.gate('al')) };`);
-  })();
-  ok('带 alart/aleid 进来：标记为 AppLovin 来源', gateAl.src && gateAl.src.al === true && gateAl.src.fb === false, JSON.stringify(gateAl.src));
-  ok('AppLovin 来源：FB 不被拦（blockFb=false，Meta 是主力）', (await ev(`return Boolean(window.LM_CONFIG && window.LM_CONFIG.attribution && window.LM_CONFIG.attribution.blockFb === false);`)) === true);
-  ok('AppLovin 来源：AppLovin 自己放行', gateAl.al === true, JSON.stringify({ al: gateAl.al }));
-
-  const gateNone = await (async () => {
-    await ev(`window.LM && window.LM.src && window.LM.src.reset(); return 1;`);
-    await nav(`${BASE}/`, 1200);
-    await waitFor(`!!(window.LM && window.LM.src)`, 8000);
-    return ev(`return { fb: !!(window.LM && window.LM.src && window.LM.src.gate('fb')), al: !!(window.LM && window.LM.src && window.LM.src.gate('al')) };`);
-  })();
-  ok('自然流量（无来源参数）：两边都放行，数据不丢', gateNone.fb === true && gateNone.al === true, JSON.stringify(gateNone));
 
   /* ---------------------------------------------------------------- 控制台异常 */
   console.log('\n13. 页面异常');

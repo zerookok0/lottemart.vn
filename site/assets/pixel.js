@@ -15,7 +15,9 @@
  * ========================================================================== */
 (function () {
   const CFG = window.LM_CONFIG || {};
-  const PIXEL_ID = String(CFG.fbPixelId || '1693882225658516').trim();
+  /* 唯一来源：site/assets/config.js 的 fbPixelId。留空 = 完全不注入 fbq（不打点）。
+   * 这里刻意不留兜底常量，避免出现"两个地方各写一个 ID、实际用哪个看不出来"的情况。 */
+  const PIXEL_ID = String(CFG.fbPixelId || '').trim();
   const EVENTS = CFG.pixelEvents || {};
   const CURRENCY = CFG.currency || 'VND';
   const DEDUPE_HOURS = Number(CFG.purchaseDedupeHours || 24);

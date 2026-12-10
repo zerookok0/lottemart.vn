@@ -242,7 +242,7 @@ const main = async () => {
   ok('7折专区数据可取', Array.isArray(d70.items) && d70.items.length > 0, `items=${(d70.items || []).length}`);
   ok('7折专区标题/副标题存在', Boolean(d70.title) && Boolean(d70.subtitle), d70.title);
   ok(
-    '7折专区商品价格 = 标价 70%（与 3 折撞号的按 3 折）',
+    '7折专区商品价格 = 标价 70%',
     (d70.items || []).every((x) => {
       const r = x.p / x.l;
       return Math.abs(r - 0.7) < 0.03 || (d3ids.has(String(x.i)) && Math.abs(r - 0.3) < 0.03);
@@ -255,6 +255,11 @@ const main = async () => {
       .map((x) => `${x.i}:${x.p}/${x.l}`)
       .join(', ') || 'ok'
   );
+
+  const d50ids = new Set((d50.items || []).map((x) => String(x.i)));
+  const d70ids = new Set((d70.items || []).map((x) => String(x.i)));
+  const dealOverlap = [...d3ids].filter((id) => d50ids.has(id) || d70ids.has(id));
+  ok('三个专区清单无交集（一款商品只属于一个专区）', dealOverlap.length === 0, dealOverlap.join(', ') || 'ok');
 
   const prodShard = JSON.parse((await head(`/data/p/${Number(cat.items[0].id) % 100}.json`)).text);
   const prod = prodShard[String(cat.items[0].id)];

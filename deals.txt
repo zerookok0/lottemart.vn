@@ -5,8 +5,8 @@
 # （三折专区这几款用 vi-bdh 抓，名字/价格都是越南站的）
 # ─────────────────────────────────────────────────────────────────────────────
 
-# 1) 三文鱼
-https://www.lottemart.vn/vi-bdh/product/so-ca-hoi-nauy-phile-khong-da-2082590000002-p1696
+# 1) 三文鱼 —— 已移入「7折专区」（deals70.txt，按 -30% 定价），不再属于 3 折清单
+# https://www.lottemart.vn/vi-bdh/product/so-ca-hoi-nauy-phile-khong-da-2082590000002-p1696
 
 # 2) 鸡蛋（365 Fresh 60G 30 颗）
 https://www.lottemart.vn/vi-bdh/product/cl-trung-ga-tuoi-size-60g-hop-30-8938532406279-p233593
@@ -20,8 +20,8 @@ https://www.lottemart.vn/vi-bdh/product/lap-xuong-tuoi-dv-500g-8935101608508-p23
 # 5) 饺子
 https://www.lottemart.vn/vi-bdh/product/bxep-hq-365-hai-san-250g-2-8934717402432-p237799
 
-# 6) 鸡米花
-https://www.lottemart.vn/vi-bdh/product/cp-crispy-popcorn-chicken-300g-8935319710130-p67116
+# 6) 鸡米花 —— 已移入「7折专区」（deals70.txt，按 -30% 定价），不再属于 3 折清单
+# https://www.lottemart.vn/vi-bdh/product/cp-crispy-popcorn-chicken-300g-8935319710130-p67116
 
 # 7) 蟹肉棒
 https://www.lottemart.vn/vi-bdh/product/thanh-cua-surimi-v-v-250g-8936019920089-p3600

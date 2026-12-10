@@ -69,7 +69,7 @@
 </section>`;
   };
 
-  const render = (home, deals, deals50) => {
+  const render = (home, deals, deals50, deals70) => {
     const main = $('.lm-main');
     if (!main) return;
 
@@ -131,6 +131,8 @@
     if (dealsBlock) html.push(`<div class="container">${dealsBlock}</div>`);
     const deals50Block = dealsHtml(deals50, '50');
     if (deals50Block) html.push(`<div class="container">${deals50Block}</div>`);
+    const deals70Block = dealsHtml(deals70, '70');
+    if (deals70Block) html.push(`<div class="container">${deals70Block}</div>`);
 
     for (const sec of home.sections || []) {
       html.push(`<div class="container">${sectionHtml(sec)}</div>`);
@@ -229,9 +231,14 @@
     window.__homeState = 'boot';
     if (main) main.innerHTML = `<div class="container" style="padding-top:16px"><div class="lm-skel" style="height:320px;border-radius:12px"></div></div>`;
     try {
-      const [home, deals, deals50] = await Promise.all([LM.data.home(), LM.data.deals(), LM.data.deals50()]);
+      const [home, deals, deals50, deals70] = await Promise.all([
+        LM.data.home(),
+        LM.data.deals(),
+        LM.data.deals50(),
+        LM.data.deals70(),
+      ]);
       window.__homeState = 'data:' + (home.sections || []).length;
-      render(home, deals, deals50);
+      render(home, deals, deals50, deals70);
       window.__homeState = 'rendered';
     } catch (e) {
       window.__homeState = 'error:' + (e && e.message);

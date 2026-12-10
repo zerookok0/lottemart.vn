@@ -1,0 +1,45 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 首页「7折专区（Deal 7 Chấm — Giảm 30%）」商品清单
+# 一行一个源站链接，顺序 = 首页展示顺序；# 开头是注释
+#
+# 流程：
+#   powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals70.txt -SkipCatalog
+#   node scripts/import-deals.mjs --list=deals70.txt --out=deals70.json --rate=0.7 \
+#        --title="Deal 7 Chấm — Giảm 30%" --subtitle="Chỉ còn 70% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ"
+#   node scripts/discount-deals.mjs --list=deals70.txt --rate=0.7
+#   node scripts/discount-deals.mjs --list=deals.txt   --rate=0.3   # 撞号的 2 款归回 3 折价（深折扣优先）
+#   node scripts/build.mjs
+# ─────────────────────────────────────────────────────────────────────────────
+
+# 1) Viên Vị Tôm Đức Việt 500G
+https://www.lottemart.vn/vi-bdh/product/vien-vi-tom-duc-viet-8935101606207-p239977
+
+# 2) Chảo Chống Dính Elmich EL-5973SK20 20cm
+https://www.lottemart.vn/vi-bdh/product/sn-chao-cd-elmich-el-5973sk20-20cm-8935240618086-p232220
+
+# 3) Gạo Thơm Đặc Sản Neptune ST25 Plus Lúa Tôm 5kg
+https://www.lottemart.vn/vi-bdh/product/gao-neptune-st25-plus-lua-tom5kg-8938516870928-p88953
+
+# 4) Dầu Gội Dove CGPH UV Repair Glow 8x600g
+https://www.lottemart.vn/vi-bdh/product/dg-dove-cgph-uv-repair-glow-8x600g-8934868199267-p239569
+
+# 5) Binggrae UHT Banana Milk 200ml (x6 hộp)
+https://www.lottemart.vn/vi-bdh/product/binggrae-uht-banana-milk-200ml-x-6-boxes-0769828221607-p69153
+
+# 6) Lốc 3 Hộp Sữa Đậu Đen Óc Chó Hạnh Nhân Hàn Quốc 190ml
+https://www.lottemart.vn/vi-bdh/product/loc-3-hop-sua-dau-den-oc-cho-hanh-nhan-han-quoc-190ml-hop-8801136364583-p7564
+
+# 7) Gà Chiên Karaage CP 300G
+https://www.lottemart.vn/vi-bdh/product/ga-chien-karaage-cp-300g-8935319710499-p43382
+
+# 8) Gà Popcorn CP Chiên Giòn 300G（注意：也在 3 折专区，最终按 3 折价 -70%）
+https://www.lottemart.vn/vi-bdh/product/cp-crispy-popcorn-chicken-300g-8935319710130-p67116
+
+# 9) Xúc Xích Heo Schau Essen NH Foods 500G
+https://www.lottemart.vn/vi-bdh/product/xx-heo-schau-essen-chv-500g-8936045452073-p238957
+
+# 10) Cá Hồi Na Uy Phi Lê Tươi Không Da 300G（注意：也在 3 折专区，最终按 3 折价 -70%）
+https://www.lottemart.vn/vi-bdh/product/so-ca-hoi-nauy-phile-khong-da-2082590000002-p1696
+
+# 11) Cồi Sò Điệp Nhật Vân 400G
+https://www.lottemart.vn/vi-bdh/product/so-diep-nhat-van-400g-8938502118010-p1672

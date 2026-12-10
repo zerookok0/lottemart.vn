@@ -164,13 +164,30 @@ const main = async () => {
   ok('3折专区有副标题与商品数角标', deals.sub.length > 0 && /sản phẩm/.test(deals.badge), `${deals.badge} / ${deals.sub.slice(0, 24)}`);
   ok('3折专区商品可点进详情页', /^\/vi-nsg\/product\//.test(deals.firstHref), deals.firstHref);
   ok('专区卡片 = 3 折价 + 划线原价 + -70%', Boolean(deals.firstOld) && /70%/.test(deals.firstOff), `${deals.firstPrice} / ${deals.firstOld} / ${deals.firstOff}`);
-  const deals50 = await ev(`
-    const sec = document.querySelector('.lm-deals--50');
-    return { exists: !!sec, cards: sec ? sec.querySelectorAll('.lm-card').length : 0,
+  const rail = async (variant, dataPath) => ev(`
+    const data = await fetch('${dataPath}').then(r=>r.json()).catch(()=>({items:[]}));
+    const sec = document.querySelector('.lm-deals--${variant}');
+    const offs = sec ? [...sec.querySelectorAll('.lm-card-price .off')].map(x=>x.textContent.trim()) : [];
+    return { exists: !!sec, want: (data.items||[]).length,
+      cards: sec ? sec.querySelectorAll('.lm-card').length : 0,
       title: sec?.querySelector('.lm-sec-title')?.textContent.trim() || '',
-      off: sec?.querySelector('.lm-card-price .off')?.textContent.trim() || '' };
+      names: sec ? [...sec.querySelectorAll('.lm-card')].map(c=>c.textContent).join(' | ') : '',
+      offs, off: offs[0] || '' };
   `);
-  ok('5折专区渲染（3 款、-50%）', deals50.exists && deals50.cards >= 1 && /50%/.test(deals50.off), JSON.stringify(deals50));
+  const deals50 = await rail('50', '/data/deals50.json');
+  ok(
+    `5折专区渲染（${deals50.want} 款、-50%）`,
+    deals50.exists && deals50.want > 0 && deals50.cards === deals50.want && /50%/.test(deals50.off),
+    JSON.stringify({ cards: deals50.cards, want: deals50.want, off: deals50.off })
+  );
+  ok('5折专区含 Samyang 拌面（9305）', /Samyang/.test(deals50.names), deals50.names.slice(-120));
+  const deals70 = await rail('70', '/data/deals70.json');
+  ok(
+    `7折专区渲染（${deals70.want} 款、-30%）`,
+    deals70.exists && deals70.want > 0 && deals70.cards === deals70.want && /30%/.test(deals70.offs.join(',')),
+    JSON.stringify({ cards: deals70.cards, want: deals70.want, offs: deals70.offs.join(',') })
+  );
+  ok('7折专区含 Sò Điệp Nhật Vân（1672）', /Điệp/.test(deals70.names), deals70.names.slice(-120));
   ok('其它轨道商品不打折（无 -70% 角标）', deals.normalPrice.off === false, JSON.stringify(deals.normalPrice));
 
   const pv = await ev(`return (window.LM.pixel.log||[]).filter(x=>x.name==='PageView').length;`);

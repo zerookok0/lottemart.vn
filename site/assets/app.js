@@ -271,6 +271,7 @@
     home: () => getJson('/data/home.json'),
     deals: () => getJson('/data/deals.json').catch(() => ({ items: [], ids: [] })),
     deals50: () => getJson('/data/deals50.json').catch(() => ({ items: [], ids: [] })),
+    deals70: () => getJson('/data/deals70.json').catch(() => ({ items: [], ids: [] })),
     meta: () => getJson('/data/meta.json'),
     search: () => getJson('/data/search.json'),
     cat: (id) => getJson(`/data/cat/${id}.json`).catch(() => ({ id, total: 0, items: [] })),

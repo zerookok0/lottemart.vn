@@ -236,6 +236,26 @@ const main = async () => {
     (d50.items || []).map((x) => `${x.i}:${x.p}/${x.l}`).join(', ')
   );
 
+  /* ---------------- 7折专区（首页第三推广轨道） ---------------- */
+  const d70 = JSON.parse((await head('/data/deals70.json')).text);
+  const d3ids = new Set((deals.items || []).map((x) => String(x.i)));
+  ok('7折专区数据可取', Array.isArray(d70.items) && d70.items.length > 0, `items=${(d70.items || []).length}`);
+  ok('7折专区标题/副标题存在', Boolean(d70.title) && Boolean(d70.subtitle), d70.title);
+  ok(
+    '7折专区商品价格 = 标价 70%（与 3 折撞号的按 3 折）',
+    (d70.items || []).every((x) => {
+      const r = x.p / x.l;
+      return Math.abs(r - 0.7) < 0.03 || (d3ids.has(String(x.i)) && Math.abs(r - 0.3) < 0.03);
+    }),
+    (d70.items || [])
+      .filter((x) => {
+        const r = x.p / x.l;
+        return !(Math.abs(r - 0.7) < 0.03 || (d3ids.has(String(x.i)) && Math.abs(r - 0.3) < 0.03));
+      })
+      .map((x) => `${x.i}:${x.p}/${x.l}`)
+      .join(', ') || 'ok'
+  );
+
   const prodShard = JSON.parse((await head(`/data/p/${Number(cat.items[0].id) % 100}.json`)).text);
   const prod = prodShard[String(cat.items[0].id)];
   ok('商品详情分片可取', Boolean(prod));

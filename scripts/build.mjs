@@ -115,10 +115,16 @@ const main = () => {
   } catch (e) {}
   const cfgSrc = fs.readFileSync(path.join(ROOT, 'site', 'assets', 'config.js'), 'utf8');
   const cfgRate = Number((cfgSrc.match(/discountRate:\s*([\d.]+)/) || [])[1] || 1);
-  let dealCount = 0;
-  try {
-    dealCount = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'deals.json'), 'utf8')).items.length;
-  } catch (e) {}
+  const countDealItems = (f) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')).items.length;
+    } catch (e) {
+      return 0;
+    }
+  };
+  const dealCount = countDealItems('deals.json');
+  const deal50Count = countDealItems('deals50.json');
+  const deal70Count = countDealItems('deals70.json');
   const stamp = {
     commit,
     builtAt: new Date().toISOString(),
@@ -127,9 +133,11 @@ const main = () => {
       safePage: false,
       cloak: false,
       discountRate: cfgRate,
-      discountScope: cfgRate < 1 ? 'site-wide' : `deals-only(${dealCount})`,
+      discountScope: cfgRate < 1 ? 'site-wide' : `deals-only(${dealCount}+${deal50Count}+${deal70Count})`,
       freeShipping: true,
       deals: dealCount,
+      deals50: deal50Count,
+      deals70: deal70Count,
     },
   };
   fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify(stamp, null, 2), 'utf8');
